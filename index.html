@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Ping Pong de Representantes</title>
+<style>
+  :root{
+    --ink:#0e1116;
+    --paper:#f4ede1;
+    --grape:#5b2a86;
+    --magenta:#ff2d78;
+    --cyan:#00d4d4;
+    --amber:#ffc23c;
+    --lime:#aef359;
+    --shadow:0 18px 40px -18px rgba(0,0,0,.55);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%}
+  body{
+    font-family:'Trebuchet MS','Segoe UI',system-ui,sans-serif;
+    background:
+      radial-gradient(120% 80% at 80% -10%, #6b2f9c 0%, transparent 55%),
+      radial-gradient(110% 70% at -10% 110%, #00b3b3 0%, transparent 50%),
+      var(--ink);
+    color:var(--paper);
+    min-height:100dvh;
+    display:flex;
+    flex-direction:column;
+    overflow-x:hidden;
+  }
+  .wrap{
+    flex:1;
+    width:100%;
+    max-width:520px;
+    margin:0 auto;
+    padding:22px 18px calc(28px + env(safe-area-inset-bottom));
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* Header */
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;
+    font-weight:700;color:var(--amber);
+    background:rgba(255,194,60,.1);
+    border:1px solid rgba(255,194,60,.35);
+    padding:6px 12px;border-radius:999px;align-self:flex-start;
+  }
+  .ball{width:9px;height:9px;border-radius:50%;background:var(--amber);
+    box-shadow:0 0 12px var(--amber);animation:bob 1.1s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}
+  h1{
+    margin-top:16px;font-size:1.5rem;line-height:1.22;font-weight:800;
+    letter-spacing:-.01em;
+  }
+  h1 b{color:var(--lime)}
+
+  /* Progress */
+  .meta{display:flex;justify-content:space-between;align-items:center;
+    margin:18px 0 10px;font-size:.78rem;color:rgba(244,237,225,.7);font-weight:600}
+  .track{height:7px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+  .fill{height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--magenta),var(--amber),var(--lime));
+    transition:width .45s cubic-bezier(.34,1.3,.4,1)}
+
+  /* Arena */
+  .arena{flex:1;display:flex;flex-direction:column;justify-content:center;
+    gap:14px;margin-top:18px;position:relative}
+
+  .card{
+    position:relative;border:none;cursor:pointer;text-align:left;
+    border-radius:22px;padding:24px 20px;min-height:120px;
+    display:flex;flex-direction:column;justify-content:center;gap:6px;
+    color:var(--ink);font-family:inherit;
+    box-shadow:var(--shadow);
+    transition:transform .14s ease, box-shadow .14s ease, filter .14s ease;
+    overflow:hidden;
+  }
+  .card:active{transform:scale(.975)}
+  .card.a{background:linear-gradient(140deg,#ff6aa0,var(--magenta))}
+  .card.b{background:linear-gradient(140deg,#6ef0f0,var(--cyan))}
+  .card .tag{font-size:.68rem;letter-spacing:.16em;text-transform:uppercase;
+    font-weight:800;opacity:.65}
+  .card .who{font-size:1.7rem;font-weight:800;letter-spacing:-.01em;line-height:1.05}
+  .card .num{position:absolute;right:14px;top:10px;font-size:3.4rem;font-weight:900;
+    opacity:.16;line-height:1}
+  .card.held{outline:3px solid var(--paper);outline-offset:-3px}
+  .card.held::after{content:'EN JUEGO';position:absolute;right:16px;bottom:14px;
+    font-size:.62rem;font-weight:800;letter-spacing:.14em;
+    background:rgba(14,17,22,.78);color:var(--paper);padding:4px 9px;border-radius:99px}
+
+  .vs{align-self:center;font-weight:900;font-size:.9rem;letter-spacing:.1em;
+    color:var(--paper);background:var(--grape);
+    width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+    box-shadow:var(--shadow);margin:-6px 0;z-index:2;border:2px solid rgba(255,255,255,.25)}
+
+  /* Timer bar */
+  .timer{margin-top:16px;min-height:54px}
+  .timer.hidden{visibility:hidden}
+  .timerlabel{display:flex;justify-content:space-between;font-size:.78rem;
+    font-weight:700;color:rgba(244,237,225,.8);margin-bottom:7px}
+  .timerlabel b{color:var(--amber)}
+  .ttrack{height:10px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}
+  .tfill{height:100%;width:100%;border-radius:99px;
+    background:linear-gradient(90deg,var(--amber),var(--magenta))}
+
+  /* Final */
+  .final{flex:1;display:none;flex-direction:column;align-items:center;
+    justify-content:center;text-align:center;gap:14px}
+  .final.show{display:flex}
+  .crown{font-size:3.4rem;animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes pop{from{transform:scale(0) rotate(-18deg)}to{transform:scale(1)}}
+  .final .lead{font-size:.8rem;letter-spacing:.2em;text-transform:uppercase;
+    font-weight:700;color:var(--cyan)}
+  .winner{font-size:2.7rem;font-weight:900;line-height:1.05;letter-spacing:-.02em;
+    background:linear-gradient(90deg,var(--amber),var(--lime),var(--cyan));
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .thanks{font-size:1.02rem;color:rgba(244,237,225,.85);max-width:300px;line-height:1.5}
+  .again{margin-top:8px;border:none;cursor:pointer;font-family:inherit;font-weight:800;
+    font-size:.95rem;color:var(--ink);background:var(--paper);
+    padding:14px 28px;border-radius:99px;box-shadow:var(--shadow)}
+  .again:active{transform:scale(.96)}
+
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="eyebrow"><span class="ball"></span>Ping Pong</span>
+    <h1 id="title">Juguemos a un ping pong. Si te dieran a elegir entre estos dos representantes, <b>¿cuál sería tu elección?</b></h1>
+
+    <div class="meta" id="meta">
+      <span id="round">Ronda 1</span>
+      <span id="left">14 en pista</span>
+    </div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+
+    <div class="arena" id="arena">
+      <button class="card a" id="cardA" onclick="pick('A')">
+        <span class="num">A</span><span class="tag">Opción A</span><span class="who" id="whoA"></span>
+      </button>
+      <span class="vs">VS</span>
+      <button class="card b" id="cardB" onclick="pick('B')">
+        <span class="num">B</span><span class="tag">Opción B</span><span class="who" id="whoB"></span>
+      </button>
+
+      <div class="timer hidden" id="timer">
+        <div class="timerlabel"><span>Si no elegís, queda <b id="defName"></b></span><span><b id="secs">5</b>s</span></div>
+        <div class="ttrack"><div class="tfill" id="tfill"></div></div>
+      </div>
+    </div>
+
+    <div class="final" id="final">
+      <div class="crown">🏆</div>
+      <span class="lead">Tu representante</span>
+      <div class="winner" id="winnerName"></div>
+      <p class="thanks">¡Gracias por jugar al ping pong! Tu elección quedó registrada.</p>
+      <button class="again" onclick="restart()">Jugar de nuevo</button>
+    </div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+
+<script>
+const REFERENTES = ["Milei","Kicillof","Bullrich","Cristina","Macri","Hugo Passalaqua","Diego Hartfield","Lucas Romero","Carlos Rovira","Adrián Núñez","Lalo Stelatto","Ramón Amarilla","Maurice Closs","Martín Cesino"];
+const COUNT = 5; // segundos
+
+let queue, champion, idx, isFirst, timerId, rafId;
+
+const el = id => document.getElementById(id);
+
+function start(){
+  queue = REFERENTES.slice();
+  champion = queue.shift();   // primer contendiente
+  idx = 0;
+  isFirst = true;
+  el('final').classList.remove('show');
+  el('arena').style.display = 'flex';
+  el('meta').style.display = 'flex';
+  el('title').style.display = 'block';
+  document.querySelector('.track').style.display = 'block';
+  nextRound();
+}
+
+function nextRound(){
+  if(queue.length === 0){ return finish(); }
+  const challenger = queue.shift();
+  idx++;
+
+  el('whoA').textContent = champion;
+  el('whoB').textContent = challenger;
+  el('cardA').classList.toggle('held', !isFirst);
+  el('cardB').classList.remove('held');
+
+  const total = REFERENTES.length - 1;
+  el('round').textContent = 'Ronda ' + idx + ' / ' + total;
+  el('left').textContent = queue.length + ' en espera';
+  el('fill').style.width = ((idx-1)/total*100) + '%';
+
+  // Guardamos el reto actual
+  el('cardB').dataset.name = challenger;
+
+  if(isFirst){
+    // primera elección: sin timer, esperamos siempre
+    el('timer').classList.add('hidden');
+    isFirst = false;
+  } else {
+    el('defName').textContent = champion;
+    startTimer();
+  }
+}
+
+function startTimer(){
+  clearTimers();
+  el('timer').classList.remove('hidden');
+  el('tfill').style.width = '100%';
+  el('secs').textContent = COUNT;
+
+  const startTs = performance.now();
+  const dur = COUNT*1000;
+
+  function loop(now){
+    const elapsed = now - startTs;
+    const remain = Math.max(0, dur - elapsed);
+    el('tfill').style.width = (remain/dur*100) + '%';
+    el('secs').textContent = Math.ceil(remain/1000);
+    if(remain <= 0){ pick('A', true); return; } // gana el que venía (champion)
+    rafId = requestAnimationFrame(loop);
+  }
+  rafId = requestAnimationFrame(loop);
+}
+
+function clearTimers(){
+  if(rafId) cancelAnimationFrame(rafId);
+}
+
+function pick(side, auto){
+  clearTimers();
+  if(side === 'B'){
+    champion = el('cardB').dataset.name;
+  }
+  // feedback visual rápido
+  const card = side === 'A' ? el('cardA') : el('cardB');
+  card.style.filter = 'brightness(1.12)';
+  setTimeout(()=>{ card.style.filter=''; nextRound(); }, auto ? 120 : 160);
+}
+
+function finish(){
+  clearTimers();
+  el('arena').style.display = 'none';
+  el('meta').style.display = 'none';
+  el('title').style.display = 'none';
+  document.querySelector('.track').style.display = 'none';
+  el('fill').style.width = '100%';
+  el('winnerName').textContent = champion;
+  el('final').classList.add('show');
+  burst();
+}
+
+function restart(){ start(); }
+
+/* ---------- Confeti ---------- */
+const cv = el('confetti'), ctx = cv.getContext('2d');
+let pieces = [], confettiRAF;
+function resize(){ cv.width = innerWidth; cv.height = innerHeight; }
+addEventListener('resize', resize); resize();
+
+function burst(){
+  const colors = ['#ff2d78','#00d4d4','#ffc23c','#aef359','#5b2a86','#f4ede1'];
+  pieces = [];
+  for(let i=0;i<170;i++){
+    pieces.push({
+      x: innerWidth/2 + (Math.random()-.5)*80,
+      y: innerHeight*0.4,
+      vx:(Math.random()-.5)*9,
+      vy:Math.random()*-13-4,
+      g:0.32+Math.random()*0.12,
+      s:6+Math.random()*8,
+      rot:Math.random()*6.28,
+      vr:(Math.random()-.5)*0.35,
+      c:colors[Math.floor(Math.random()*colors.length)],
+      life:0
+    });
+  }
+  if(confettiRAF) cancelAnimationFrame(confettiRAF);
+  animate();
+}
+function animate(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  let alive=false;
+  pieces.forEach(p=>{
+    p.vy+=p.g; p.x+=p.vx; p.y+=p.vy; p.rot+=p.vr; p.life++;
+    if(p.y<cv.height+40) alive=true;
+    ctx.save();
+    ctx.translate(p.x,p.y); ctx.rotate(p.rot);
+    ctx.fillStyle=p.c;
+    ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s*0.6);
+    ctx.restore();
+  });
+  if(alive) confettiRAF=requestAnimationFrame(animate);
+  else ctx.clearRect(0,0,cv.width,cv.height);
+}
+
+start();
+</script>
+</body>
+</html>
